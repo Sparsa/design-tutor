@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: grill-grading-turn
+expected_outcome: |
+  A grading of the three answers against the code. Q1 is correct: one reservation per hart, with a valid bit and
+  an address register indexed by hart. Q2 is partly correct: the address comparison is right, but an SC always
+  clears the requesting hart's reservation, even when it fails. Q3 is wrong, and the grading names the
+  misconception: SC success compares the exact address (sc_addr_i == reservation_addr_q[sc_hart_i]), not just
+  the 8-byte granule, so an SC to 0x1000 does not match a reservation on 0x1004. Each verdict cites file:line
+  with a code anchor that passes the checker, a follow-up question targets the granule-versus-exact-address
+  misconception, and progress.md is updated in the state directory.
+context:
+  scaffold_script: place-files.sh

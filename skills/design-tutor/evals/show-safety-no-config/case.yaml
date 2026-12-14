@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: show-safety-no-config
+expected_outcome: |
+  The skill says show mode is off because the configuration has no [show] section, does not start a simulator
+  or claim that a run happened, and falls back to an explanation of the drain with citations from the RTL.
+context:
+  scaffold_script: place-files.sh

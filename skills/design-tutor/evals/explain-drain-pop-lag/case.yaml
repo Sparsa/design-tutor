@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: explain-drain-pop-lag
+expected_outcome: |
+  A cycle-by-cycle walkthrough of a drain: the store data is written to the cache line in
+  DRAIN_WRITE, and the store-buffer head is popped one cycle later in DRAIN_POP (sb_pop). Each step cites
+  file:line with a code anchor from dcache.sv and store_buffer.sv, the walkthrough is presented as a
+  cycle table, and the answer ends with an offer to quiz or simulate.
+context:
+  scaffold_script: place-files.sh

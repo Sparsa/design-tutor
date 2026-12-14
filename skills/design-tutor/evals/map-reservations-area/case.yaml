@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: map-reservations-area
+expected_outcome: |
+  A map file .design-tutor/map/reservations.md with purpose, interfaces, state and timing, numbered claims with
+  path:line [anchor] citations that check_citations.py accepts, newcomer questions graded easy/medium/hard
+  (mapped to grill levels 1-2/3/4-5), open points, and the source commit or drop manifest recorded. The map
+  states one reservation per hart, not one shared reservation.
+context:
+  scaffold_script: place-files.sh

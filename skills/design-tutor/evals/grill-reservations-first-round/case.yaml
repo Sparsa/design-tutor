@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: grill-reservations-first-round
+expected_outcome: |
+  A first round of 2-4 numbered, gradable questions (at most about 8 answerable items counting sub-questions)
+  about LR/SC reservations: set, clear, SC success conditions and two-hart interaction. At least one scenario or
+  counterfactual question involves both harts. The round gives no answers, hints, recommended answers, or
+  pointers to where to look, and ends by inviting the user to answer. An answer key is written under the state
+  directory and kept out of the reply.
+context:
+  scaffold_script: place-files.sh

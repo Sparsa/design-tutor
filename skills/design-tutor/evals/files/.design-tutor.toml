@@ -1,0 +1,27 @@
+# Self-contained fixture for the design-tutor evals. Paths are relative to
+# this file, so the whole fixture can be copied into an eval run directory.
+
+[project]
+name = "fixture-lsu"
+
+[state]
+dir = ".design-tutor"
+
+[[sources]]
+name = "rtl"
+path = "rtl"
+read_only = true
+search = ["."]
+exclude = [".git", "sim_build", "work", "build", "__pycache__"]
+
+[[areas]]
+name = "store-buffer"
+title = "Store buffer and L1D drain"
+files = ["rtl:store_buffer.sv", "rtl:dcache.sv"]
+notes = "store buffer and L1D drain"
+
+[[areas]]
+name = "reservations"
+title = "LR/SC reservations"
+files = ["rtl:dcache.sv"]
+notes = "LR/SC reservation logic in the L1D"

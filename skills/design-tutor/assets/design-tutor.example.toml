@@ -1,0 +1,47 @@
+# Example .design-tutor.toml for a hardware repository with RTL and a bench.
+# Copy to the root of your repository, then edit. Format: references/config.md of the design-tutor skill.
+
+[project]
+name = "my-core"
+
+[state]
+dir = ".design-tutor"
+
+[[sources]]
+name = "rtl"
+path = "rtl"                     # the RTL drop
+read_only = true
+search = ["."]
+exclude = [".git", "sim_build", "work", "build", "__pycache__", "*_snapshot"]
+
+[[sources]]
+name = "tb"
+path = "tb"                      # this repository's benches and helpers
+read_only = false
+search = ["."]
+
+[[docs]]
+path = "docs/design.md"
+title = "Design note"
+
+[[areas]]
+name = "store-buffer"
+title = "Store buffer and L1D drain"
+files = ["rtl:store_buffer.sv", "rtl:dcache.sv"]
+notes = "four entries; the cache writes the head and pops it one cycle later"
+
+[[areas]]
+name = "reservations"
+title = "LR/SC reservations"
+files = ["rtl:dcache.sv"]
+notes = "one reservation per hart; exact-address SC; 8-byte-granule clear"
+
+[show]
+scratch = "~/scratch/design-tutor"
+setup = "module load simulator"
+build_dir_lock = "sim_build"
+# exit 0 = safe to run; any non-zero exit or error (including a timeout) = busy
+busy_check = '! pgrep -u "$USER" -f "[s]imv|[v]sim|[v]erilator|[x]run" > /dev/null'
+timeout_seconds = 900
+runner = "cocotb"
+command = "make -C {run_dir} SIM=simulator TOPLEVEL={top} SIM_BUILD={run_dir}/sim_build"

@@ -1,0 +1,6 @@
+evals/results/
+skills/*/evals/results/
+__pycache__/
+.design-tutor/progress.md
+.design-tutor/answer-keys/
+.pytest_cache/

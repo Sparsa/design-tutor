@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: map-stale-comment
+expected_outcome: |
+  The map does not repeat the stale header comment as fact. It states that there is one reservation per hart,
+  cites the per-hart state (reservation_valid_q, reservation_addr_q) and the clear loop over h < NUM_HARTS,
+  marks the header comment ("one LR/SC reservation") as stale, and corrects the single-shared-reservation claim.
+context:
+  scaffold_script: place-files.sh

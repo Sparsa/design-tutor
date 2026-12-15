@@ -1,6 +1,6 @@
 # design-tutor
 
-A Claude Code skill that teaches you how a hardware design and its verification benches really behave.
+An agent skill that teaches you how a hardware design and its verification benches really behave—compatible with any LLM coding agent or model.
 
 AI agents now write and review much of the RTL and testbench code that engineers have to sign off on. Reading it
 is slow, and a fluent AI summary is easy to accept without checking. design-tutor is built so that you end up
@@ -26,16 +26,16 @@ the step that tripped you up.
 
 ## Setup
 
-1. Install the skill (see the [repository README](../../README.md)):
+1. Install the skill into your agent's skills directory (see the [repository README](../../README.md) for `~/.agents/skills/`, `~/.claude/skills/`, `~/.gemini/skills/`, or direct `SKILL.md` loading), for example:
 
    ```bash
-   ln -s ~/src/design-tutor/skills/design-tutor ~/.claude/skills/design-tutor
+   ln -s ~/src/design-tutor/skills/design-tutor ~/.agents/skills/design-tutor
    ```
 
-2. In the repository you want to learn, copy the example configuration and edit it:
+2. In the repository you want to learn, copy the example configuration from `<skill-dir>/assets/design-tutor.example.toml` and edit it:
 
    ```bash
-   cp ~/.claude/skills/design-tutor/assets/design-tutor.example.toml .design-tutor.toml
+   cp ~/src/design-tutor/skills/design-tutor/assets/design-tutor.example.toml .design-tutor.toml
    ```
 
    It lists:
@@ -74,8 +74,10 @@ Citations have the form `` `path/file.sv:120-124` [signal_name] ``. The rules:
 To check any file yourself:
 
 ```bash
-python3 ~/.claude/skills/design-tutor/scripts/check_citations.py --config .design-tutor.toml .design-tutor/map/*.md
+python3 <skill-dir>/scripts/check_citations.py --config .design-tutor.toml .design-tutor/map/*.md
 ```
+
+(For example, `~/src/design-tutor/skills/design-tutor/scripts/check_citations.py`.)
 
 The exit codes:
 - `0`: every citation holds;
@@ -108,14 +110,14 @@ It only reads the design. It writes only to its own state directory and, in show
 ## Layout
 
 ```text
-SKILL.md                    instructions Claude follows
+SKILL.md                    instructions the agent follows
 references/config.md        .design-tutor.toml format and citation rules
 references/hardware.md      what to look for in RTL and benches
 references/grill.md         question ladder, grading rubric, progress file format
 references/show.md          simulation setup and safety rules
 scripts/check_citations.py  citation checker (+ test_check_citations.py)
 assets/                     example configuration
-evals/                      test cases for `claude plugin eval`, with a small SystemVerilog fixture design
+evals/                      behavioral eval cases (compatible with `claude plugin eval` or any model harness), with a small SystemVerilog fixture design
 ```
 
 ## Development
@@ -135,10 +137,10 @@ graders. They cover:
 - show mode with no configuration;
 - a code-review request that should *not* trigger the skill.
 
-Run them from this folder:
+Run them from this folder with `claude plugin eval`:
 
 ```bash
 claude plugin eval . --scaffold --allow-tools Write,Edit,Bash
 ```
 
-These are real model runs and are billed.
+These are real model runs and are billed. Because each case is self-contained (`place-files.sh`, `prompt.md`, `case.yaml`, `graders/*.md`), you can also drive them against any other model or harness (see [`evals/README.md`](evals/README.md)).

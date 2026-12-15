@@ -3,4 +3,5 @@ skills/*/evals/results/
 __pycache__/
 .design-tutor/progress.md
 .design-tutor/answer-keys/
+.design-tutor/tmp/
 .pytest_cache/

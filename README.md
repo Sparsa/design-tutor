@@ -1,8 +1,6 @@
 # design-tutor
 
-A Claude Code skill that teaches how a hardware design and its verification benches behave. The skill lives in
-`skills/design-tutor/` (a `SKILL.md` with `references/`, `scripts/`, `assets/` and `evals/`); its own
-[README](skills/design-tutor/README.md) has the details.
+An agent skill (`SKILL.md`) that teaches how a hardware design and its verification benches behave. Works with any coding agent or LLM harness that supports the [Agent Skills](https://agentskills.io) format (Claude Code, Codex, Gemini CLI, Antigravity, Cursor, OpenCode, etc.), or by loading `SKILL.md` directly with any model. The skill lives in `skills/design-tutor/` (a `SKILL.md` with `references/`, `scripts/`, `assets/` and `evals/`); its own [README](skills/design-tutor/README.md) has the details.
 
 | Skill | What it does |
 |---|---|
@@ -10,17 +8,30 @@ A Claude Code skill that teaches how a hardware design and its verification benc
 
 ## Installing a skill
 
-Claude Code loads skills from `~/.claude/skills/` (all projects) or a project's `.claude/skills/` (one
-repository). Clone this repository (for example to `~/src/design-tutor`), then link the skill:
+Clone this repository (for example to `~/src/design-tutor`):
 
 ```bash
-mkdir -p ~/.claude/skills
 git clone git@github.com:Sparsa/design-tutor.git ~/src/design-tutor
-ln -s ~/src/design-tutor/skills/design-tutor ~/.claude/skills/design-tutor
 ```
 
-Then start Claude Code in the project and ask, for example, "walk me through how the store buffer drains" or
-"grill me on the LR/SC reservations".
+Then symlink `skills/design-tutor` into the skills directory your agent reads (either globally under `~/` or inside a specific repository):
+
+| Agent / Harness | Global skills path | Project skills path |
+|---|---|---|
+| Cross-agent / Codex / OpenCode / Cursor | `~/.agents/skills/design-tutor` | `.agents/skills/design-tutor` |
+| Claude Code | `~/.claude/skills/design-tutor` | `.claude/skills/design-tutor` |
+| Gemini CLI / Antigravity | `~/.gemini/skills/design-tutor` | `.gemini/skills/design-tutor` |
+
+For example:
+
+```bash
+mkdir -p ~/.agents/skills
+ln -s ~/src/design-tutor/skills/design-tutor ~/.agents/skills/design-tutor
+```
+
+For any other model or custom harness, load `skills/design-tutor/SKILL.md` (and `skills/design-tutor/references/*.md` as needed) as instructions and run `skills/design-tutor/scripts/check_citations.py` directly from the cloned repository.
+
+Then start your agent in the project and ask, for example, "walk me through how the store buffer drains" or "grill me on the LR/SC reservations".
 
 ## design-tutor in a project
 
@@ -35,16 +46,14 @@ Citations in maps have the form `` `file.sv:123` [signal_name] ``. The anchor is
 identifier on the cited lines. Check them at any time with the installed skill's checker:
 
 ```bash
-python3 ~/.claude/skills/design-tutor/scripts/check_citations.py --config .design-tutor.toml .design-tutor/map/*.md
+python3 <skill-dir>/scripts/check_citations.py --config .design-tutor.toml .design-tutor/map/*.md
 ```
 
-The checker needs Python 3.9+ with the `tomli` package, or Python 3.11+ (which has `tomllib`).
+(For example, `~/src/design-tutor/skills/design-tutor/scripts/check_citations.py`.) The checker needs Python 3.9+ with the `tomli` package, or Python 3.11+ (which has `tomllib`).
 
 ## Developing skills
 
-- Each skill keeps its tests in its own `evals/` folder, one folder per case (prompt, expected outcome, graders), in the layout
-  `claude plugin eval` reads. Run them from the skill folder with
-  `claude plugin eval . --scaffold --allow-tools Write,Edit,Bash` (these are real, billed model runs).
+- Each skill keeps its tests in its own `evals/` folder, one folder per case (prompt, expected outcome, graders). The layout matches what `claude plugin eval` reads (`claude plugin eval . --scaffold --allow-tools Write,Edit,Bash`—real, billed model runs), while each case (`place-files.sh`, `prompt.md`, `case.yaml`, `graders/*.md`) uses plain shell, YAML, and Markdown so you can also drive it with any model or eval harness (see [`skills/design-tutor/evals/README.md`](skills/design-tutor/evals/README.md)).
 - Keep `SKILL.md` under about 500 lines; move detail into `references/`.
 - Keep local paths, names and third-party details out of skills. Put them in a project's `.design-tutor.toml`.
 - Review: a skill change goes through the same two-reviewer process as code.

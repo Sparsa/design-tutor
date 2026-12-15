@@ -27,6 +27,14 @@ claude plugin eval . --scaffold --allow-tools Write,Edit,Bash
 
 `--scaffold` is required: it runs the per-case `place-files.sh`. These are real, billed model runs.
 
+## Running with other models or harnesses
+
+Each case directory is self-contained and harness-independent:
+
+- `place-files.sh` copies `evals/files/` into the current working directory (create a fresh temp folder, `cd` into it, and run `bash <case>/place-files.sh`).
+- `prompt.md` contains `claude plugin eval` metadata in its YAML frontmatter (`tags`, `max_turns`, `timeout_seconds`, `allowed_tools`); the Markdown body below the closing `---` is the user prompt to pass to any model or agent with `SKILL.md` loaded.
+- `case.yaml` states the `expected_outcome`, and `graders/*.md` list the specific checks (`file_exists` or LLM-graded criteria) against the resulting files and transcript.
+
 The map, explain and grading cases require the transcript to show the checker run on the final file, exiting 0
 with at least one citation and zero broken citations; they do not accept the run's own statement. The checker is
 `scripts/check_citations.py` in this skill's base directory; it needs Python 3.9+ with `tomli`, or Python 3.11+.

@@ -418,3 +418,54 @@ def test_slack_is_validated(tmp_path):
     with pytest.raises(SystemExit) as exc:
         cc.main(["--config", str(CONFIG), "--slack", "11", str(md)])
     assert exc.value.code == 2
+
+
+def test_source_prefixed_filenames_starting_with_l_or_digit(tmp_path):
+    src = tmp_path / "rtl"
+    src.mkdir()
+    (src / "lsu.sv").write_text("logic lsu_sig;\n")
+    (src / "L1_cache.sv").write_text("logic l1_sig;\n")
+    (src / "01_top.sv").write_text("logic top_sig;\n")
+    cfg = tmp_path / "cfg.toml"
+    cfg.write_text('[[sources]]\nname = "rtl"\npath = "rtl"\nsearch = ["."]\n')
+    text = (
+        "- Lower l: `rtl:lsu.sv:1` [lsu_sig].\n"
+        "- Upper L: `rtl:L1_cache.sv:1` [l1_sig].\n"
+        "- Digit: `rtl:01_top.sv:1` [top_sig].\n"
+        "- With column: `rtl:lsu.sv:1:3` [lsu_sig].\n"
+    )
+    assert run(tmp_path, text, config=cfg) == 0
+
+
+def test_github_style_line_ranges(tmp_path):
+    text = (
+        "- Hash range: `dcache.sv#L%d-L%d` [DRAIN_POP].\n"
+        "- Colon range: `dcache.sv:L%d-L%d` [DRAIN_WRITE].\n"
+        "- Multi range: `dcache.sv:L%d,L%d` [DRAIN_POP].\n"
+        % (DW, DP, DW, DP, DW, DP)
+    )
+    assert run(tmp_path, text) == 0
+
+
+def test_empty_anchor_reported_distinctly(tmp_path, capsys):
+    text = "- Empty: `dcache.sv:%d` [].\n" % DW
+    assert run(tmp_path, text) == 1
+    out = capsys.readouterr().out
+    assert "empty anchor" in out
+    assert "missing anchor" not in out
+
+
+def test_yaml_and_dockerfile_comments_are_stripped(tmp_path, capsys):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "case.yaml").write_text("# yaml_comment\nname: case\n")
+    (src / "Dockerfile").write_text("# docker_comment\nFROM scratch\n")
+    cfg = tmp_path / "cfg.toml"
+    cfg.write_text('[[sources]]\nname = "s"\npath = "src"\nsearch = ["."]\n')
+    text = (
+        "- YAML: `case.yaml:1` [yaml_comment].\n"
+        "- Docker: `Dockerfile:1` [docker_comment].\n"
+    )
+    assert run(tmp_path, text, config=cfg) == 1
+    out = capsys.readouterr().out
+    assert out.count("anchor only in a comment") == 2

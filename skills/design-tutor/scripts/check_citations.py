@@ -54,17 +54,20 @@ C_EXTS = {".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp"}
 ASM_EXTS = {".s"}  # covers .s and .S (suffix is lowercased)
 FILELIST_EXTS = {".f", ".fl", ".filelist"}
 PY_EXTS = {".py"}
-HASH_EXTS = {".toml", ".sh", ".bash", ".zsh", ".mk", ".tcl"}
+HASH_EXTS = {".toml", ".sh", ".bash", ".zsh", ".mk", ".tcl", ".yaml", ".yml"}
 VHDL_EXTS = {".vhd", ".vhdl"}
 MAKEFILE_NAMES = {"Makefile", "GNUmakefile", "makefile"}
+HASH_EXTS_NAMES = MAKEFILE_NAMES | {"Dockerfile", "Containerfile", "Rakefile"}
 KNOWN_EXTENSIONLESS = MAKEFILE_NAMES | {
     "Dockerfile", "Containerfile", "Rakefile", "Jenkinsfile", "Vagrantfile", "BUILD", "WORKSPACE"
 }
 
+LINE_SPEC_RE = re.compile(r"^\s*[Ll]?\d+(?:\s*[-,]\s*[Ll]?\d+)*\s*$")
+
 LOC_RE = re.compile(
     r"^(?:(?P<prefix>[A-Za-z0-9_.-]+):)?"
     r"(?P<path>[^:\s]+)"
-    r":\s*(?P<lines>L?\d+(?:\s*[-,]\s*\d+)*(?:\s*:\s*\d+)?)$"
+    r":\s*(?P<lines>[Ll]?\d+(?:\s*[-,]\s*[Ll]?\d+)*(?:\s*:\s*\d+)?)$"
 )
 
 LOOSE_RE = re.compile(
@@ -194,7 +197,7 @@ def _comment_style(path: Path) -> str:
         return "filelist"
     if suffix in PY_EXTS or suffix in HASH_EXTS:
         return "hash"
-    if path.name in MAKEFILE_NAMES or path.name.startswith("Makefile."):
+    if path.name in HASH_EXTS_NAMES or path.name.startswith("Makefile."):
         return "hash"
     if suffix in VHDL_EXTS:
         return "dash"
@@ -253,7 +256,7 @@ def _drop_column(norm: str) -> str:
     if not sep or not last.isdigit() or not head:
         return norm
     before, sep2, previous = head.rpartition(":")
-    if sep2 and (previous[:1] in ("L", "l") or previous[:1].isdigit()):
+    if sep2 and LINE_SPEC_RE.match(previous):
         return head
     return norm
 
@@ -330,10 +333,13 @@ def strip_column(spec: str) -> str:
     return spec
 
 
+def _strip_l(tok: str) -> str:
+    tok = tok.strip()
+    return tok[1:].strip() if tok[:1] in ("L", "l") else tok
+
+
 def parse_ranges(spec: str, max_span: int, max_ranges: int) -> list[tuple[int, int]]:
     spec = strip_column(spec).strip()
-    if spec[:1] in ("L", "l"):
-        spec = spec[1:]
     ranges: list[tuple[int, int]] = []
     for part in spec.split(","):
         part = part.strip()
@@ -341,16 +347,17 @@ def parse_ranges(spec: str, max_span: int, max_ranges: int) -> list[tuple[int, i
             raise ValueError("empty line range")
         if "-" in part:
             a, _, b = part.partition("-")
-            a, b = a.strip(), b.strip()
+            a, b = _strip_l(a), _strip_l(b)
             if not a.isdigit() or not b.isdigit():
                 raise ValueError("bad line range %r" % part)
             lo, hi = int(a), int(b)
             if hi < lo:
                 raise ValueError("reversed line range %s" % part)
         else:
-            if not part.isdigit():
+            single = _strip_l(part)
+            if not single.isdigit():
                 raise ValueError("bad line number %r" % part)
-            lo = hi = int(part)
+            lo = hi = int(single)
         if lo < 1:
             raise ValueError("line numbers start at 1")
         if hi - lo + 1 > max_span:
@@ -535,7 +542,7 @@ def _check_citation(
             return "%s -> line %d-%d beyond end of file (%d lines)" % (
                 where, lo, hi, len(code_lines)
             )
-    if not anchor:
+    if anchor is None:
         if a.allow_bare:
             return None
         return "%s -> missing anchor (add [identifier], or pass --allow-bare)" % where

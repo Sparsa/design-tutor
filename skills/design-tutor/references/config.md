@@ -91,7 +91,7 @@ lines. The anchor is what makes a citation checkable after the code moves.
 - The location is in backticks. The path may be a full relative path (relative to the source root, or to the
   config file's folder when it still lands inside a source root), a file name that is unique within a source's
   `search` directories, or `<source name>:<path>`. After a path with a file extension (or a known extensionless
-  name such as `Makefile`), `:12`, `:12-15`, `:12,40-42`, `:12:5` (column), `:L12`, `#L12` and `: 12` are
+  name such as `Makefile`), `:12`, `:12-15`, `:12,40-42`, `:12:5` (column), `:L12`, `:L12-L15`, `#L12`, `#L12-L15`, and `: 12` are
   accepted. A backticked token is only a citation when its path has a file extension or is a known
   extensionless name such as `Makefile` or `Dockerfile`; a ternary or a time such as `a ? b:1`, `cnt:4` or
   `12:30` is left alone.
@@ -103,8 +103,8 @@ lines. The anchor is what makes a citation checkable after the code moves.
 - A comment is not evidence. To cite intent from a comment deliberately, write `[comment: text]`; the checker
   looks for the text in the comment part of the cited lines. A normal anchor that appears only in a comment is
   reported as "anchor only in a comment" and fails. Comment stripping follows the file type: `//` and `/* */`
-  for SystemVerilog and C/C++; `//`, `/* */` and `#` for assembly and `.f` filelists; `#` for Python, shell
-  and TOML; `--` for VHDL.
+  for SystemVerilog and C/C++; `//`, `/* */` and `#` for assembly and `.f` filelists; `#` for Python, shell,
+  TOML, YAML (`.yaml`/`.yml`), `Makefile`, and `Dockerfile`; `--` for VHDL.
 - A range is at most 40 lines wide by default (`--max-span`), and one citation may have at most five ranges
   (`--max-ranges`). The anchor must be on the cited lines; the default slack is 0 (`--slack N` relaxes it for
   re-checking an old map, up to 10).
@@ -121,8 +121,10 @@ lines. The anchor is what makes a citation checkable after the code moves.
 every map, answer and grading file you write and before relying on an existing map:
 
 ```bash
-python3 ~/.claude/skills/design-tutor/scripts/check_citations.py --config .design-tutor.toml .design-tutor/map/*.md
+python3 <skill-dir>/scripts/check_citations.py --config .design-tutor.toml .design-tutor/map/*.md
 ```
+
+(For example, `~/src/design-tutor/skills/design-tutor/scripts/check_citations.py`.)
 
 It checks that the file exists under a source root, the lines exist, the range is not too wide, and the anchor
 occurs as a whole word on the cited lines outside comments. It reports citation-like text that it could not parse

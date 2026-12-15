@@ -11,7 +11,8 @@ that, and everything else in this skill serves them:
 
 1. **Every claim about the design is checked against the source before the user sees it.** Cite `path:line` and
    a code identifier that you expect on those lines. Before showing any answer with citations, write the answer
-   to `<state>/tmp/last-answer.md` and run `scripts/check_citations.py` from this skill's base directory. Show the
+   to `<state>/tmp/last-answer.md` and run `scripts/check_citations.py` from this skill's base directory (the
+   directory containing `SKILL.md`). Show the
    answer only when the checker exits 0, or mark each broken citation as "not verified". A design note, an
    AI-written review or your own earlier summary is a lead to check, not evidence.
 2. **The user does the thinking in grill mode.** Do not hand over answers before they have tried. Grade their
@@ -20,8 +21,9 @@ that, and everything else in this skill serves them:
 ## Start of a session
 
 1. Find the project configuration: `.design-tutor.toml` at the repository root, or the path the user names. Read
-   `references/config.md` for its format. If there is none, offer to write one from
-   `assets/design-tutor.example.toml` after asking the user which source trees, documents and areas matter.
+   `references/config.md` (relative to `SKILL.md`) for its format. If there is none, offer to write one from
+   `assets/design-tutor.example.toml` (also in this skill's base directory) after asking the user which source
+   trees, documents and areas matter.
    Don't guess at source drops or read-only trees; ask.
 2. Read the state directory the configuration names (default `.design-tutor/`): `map/` and `progress.md`. If the
    map exists, run the checker on it first. Also compare the source commit recorded in the map with the current
